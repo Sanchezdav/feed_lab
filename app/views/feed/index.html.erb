@@ -1,15 +1,36 @@
 <div class="max-w-2xl mx-auto">
-  <div class="bg-white rounded-lg shadow p-6 mb-6">
-    <h2 class="text-xl font-bold mb-4">Create a post</h2>
+  <div class="mb-6">
+    <div class="flex items-start space-x-4">
+      <div class="shrink-0">
+        <span class="inline-flex size-10 items-center justify-center rounded-full bg-indigo-600 outline -outline-offset-1 outline-black/5 dark:outline-white/10">
+          <span class="text-sm font-medium text-white"><%= current_user.username[0, 2].upcase %></span>
+        </span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <%= form_for Post.new, url: posts_path, html: { class: "relative" } do |f| %>
+          <div class="rounded-lg bg-white outline-1 -outline-offset-1 outline-gray-300 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-indigo-600 dark:bg-white/5 dark:outline-white/10 dark:focus-within:outline-indigo-500">
+            <%= f.label :body, "Write your post", class: "sr-only" %>
+            <%= f.text_area :body,
+                placeholder: "What's on your mind?",
+                class: "block w-full resize-none bg-transparent px-3 py-1.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm/6 dark:text-white dark:placeholder:text-gray-500",
+                rows: 3 %>
 
-    <%= form_for Post.new, url: posts_path, html: { class: "space-y-4" } do |f| %>
-      <%= f.text_area :body,
-          placeholder: "What's happening?",
-          class: "w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-          rows: 3 %>
+            <%# Spacer element to match the height of the toolbar %>
+            <div aria-hidden="true" class="py-2">
+              <div class="py-px">
+                <div class="h-9"></div>
+              </div>
+            </div>
+          </div>
 
-      <%= f.submit "Post", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700" %>
-    <% end %>
+          <div class="absolute inset-x-0 bottom-0 flex justify-end py-2 pr-2 pl-3">
+            <div class="shrink-0">
+              <%= f.submit "Post", class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
   </div>
 
   <div class="space-y-4">
