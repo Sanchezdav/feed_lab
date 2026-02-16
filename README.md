@@ -1,24 +1,93 @@
-# README
+# FeedLab 🏥
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+> A Twitter-like Rails application intentionally designed with common production problems to serve as a teaching laboratory for real-world refactoring, performance optimization, and architecture improvements.
 
-Things you may want to cover:
+## ⚠️ WARNING
 
-* Ruby version
+This application is **intentionally broken** in multiple ways. It contains:
 
-* System dependencies
+- ❌ N+1 queries everywhere
+- ❌ Fat models with business logic
+- ❌ Missing database constraints
+- ❌ No authorization checks
+- ❌ Missing indexes
+- ❌ No caching
+- ❌ Race conditions
+- ❌ Poor validation strategy
+- ❌ No pagination
+- ❌ Memory-inefficient queries
 
-* Configuration
+**DO NOT use this as a template for your production app!**
 
-* Database creation
+## 🛠 Tech Stack
 
-* Database initialization
+- Ruby on Rails 8.1+
+- PostgreSQL
+- Tailwind CSS
+- Devise (authentication)
+- Minitest (testing framework)
 
-* How to run the test suite
+## 📦 Setup
+```bash
+# Clone the repo
+git clone https://github.com/sanchezdav/feed_lab.git
+cd feed_lab
 
-* Services (job queues, cache servers, search engines, etc.)
+# Install dependencies
+bundle install
 
-* Deployment instructions
+# Setup database
+rails db:create
+rails db:migrate
+rails db:seed
 
-* ...
+# Run the server
+bin/dev
+```
+
+## 🔑 Login
+
+After seeding, you can login with:
+
+- Email: `user1@test.com` (or user1, user2, etc.)
+- Password: `password`
+
+## 🏗 Domain Model
+```
+User
+├── has_many :posts
+├── has_many :comments
+├── has_many :likes
+├── has_many :follows (as follower)
+└── has_many :following (through follows)
+
+Post
+├── belongs_to :user
+├── has_many :comments
+└── has_many :likes
+
+Follow
+├── belongs_to :follower (User)
+└── belongs_to :followed (User)
+
+Like
+├── belongs_to :user
+└── belongs_to :post
+
+Comment
+├── belongs_to :user
+└── belongs_to :post
+```
+
+## 🤝 Contributing
+
+This is a teaching project. Issues and PRs are welcome, but remember:
+- **Broken by design** - some "bugs" are intentional
+
+## 📄 License
+
+MIT - Use this mess to learn!
+
+---
+
+**Built with ❤️ and intentional bugs**

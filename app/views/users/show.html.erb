@@ -1,0 +1,75 @@
+<div class="max-w-2xl mx-auto">
+  <!-- Profile header -->
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900"><%= @user.username %></h1>
+        <p class="text-gray-600"><%= @user.email %></p>
+      </div>
+
+      <% if @user != current_user %>
+        <% if current_user.following.include?(@user) %>
+          <%= button_to "Unfollow", unfollow_user_path(@user), method: :delete,
+              class: "bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300" %>
+        <% else %>
+          <%= button_to "Follow", follow_user_path(@user), method: :post,
+              class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700" %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="flex space-x-6 text-sm text-gray-600 border-t pt-4">
+      <div>
+        <span class="font-semibold text-gray-900"><%= @user.posts.count %></span>
+        posts
+      </div>
+      <div>
+        <span class="font-semibold text-gray-900"><%= @followers_count %></span>
+        followers
+      </div>
+      <div>
+        <span class="font-semibold text-gray-900"><%= @following_count %></span>
+        following
+      </div>
+    </div>
+  </div>
+
+  <!-- User's posts -->
+  <div class="space-y-4">
+    <h2 class="text-2xl font-bold">Posts by <%= @user.username %></h2>
+
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <div class="bg-white rounded-lg shadow p-6">
+          <div class="flex items-start justify-between mb-3">
+            <p class="text-sm text-gray-500">
+              <%= time_ago_in_words(post.created_at) %> ago
+            </p>
+
+            <% if post.user == current_user %>
+              <div class="flex space-x-2">
+                <%= link_to "Edit", edit_post_path(post), class: "text-sm text-blue-600 hover:underline" %>
+                <%= button_to "Delete", post_path(post), method: :delete,
+                    data: { confirm: "Are you sure?" },
+                    class: "text-sm text-red-600 hover:underline" %>
+              </div>
+            <% end %>
+          </div>
+
+          <p class="text-gray-800 mb-4 whitespace-pre-wrap"><%= post.body %></p>
+
+          <div class="flex items-center space-x-6 text-sm text-gray-600 border-t pt-3">
+            <span>♥ <%= post.likes_count %> likes</span>
+            <%= link_to post_path(post), class: "text-blue-600 hover:underline" do %>
+              💬 <%= post.comments_count %> comments
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+        <p>No posts yet.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

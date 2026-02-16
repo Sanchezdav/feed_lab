@@ -10,6 +10,22 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
+  resources :posts do
+    resources :comments, only: [ :create, :destroy ]
+    member do
+      post :like
+      delete :unlike
+    end
+  end
+
+  resources :users, only: [ :show ] do
+    member do
+      post :follow
+      delete :unfollow
+    end
+  end
+
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "feed#index"
+  get "explore", to: "posts#index", as: :explore
 end

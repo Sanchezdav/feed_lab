@@ -1,0 +1,71 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <h2 class="text-xl font-bold mb-4">Create a post</h2>
+
+    <%= form_for Post.new, url: posts_path, html: { class: "space-y-4" } do |f| %>
+      <%= f.text_area :body,
+          placeholder: "What's happening?",
+          class: "w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+          rows: 3 %>
+
+      <%= f.submit "Post", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700" %>
+    <% end %>
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="text-2xl font-bold">Your Feed</h2>
+
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <div class="bg-white rounded-lg shadow p-6">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-gray-900">
+                <%= link_to post.user.username, user_path(post.user), class: "hover:underline" %>
+              </h3>
+              <p class="text-sm text-gray-500">
+                <%= time_ago_in_words(post.created_at) %> ago
+              </p>
+            </div>
+
+            <% if post.user == current_user %>
+              <div class="flex space-x-2">
+                <%= link_to "Edit", edit_post_path(post), class: "text-sm text-blue-600 hover:underline" %>
+                <%= button_to "Delete", post_path(post), method: :delete,
+                    data: { confirm: "Are you sure?" },
+                    class: "text-sm text-red-600 hover:underline" %>
+              </div>
+            <% end %>
+          </div>
+
+          <p class="text-gray-800 mb-4 whitespace-pre-wrap"><%= post.body %></p>
+
+          <div class="flex items-center space-x-6 text-sm text-gray-600 border-t pt-3">
+            <div class="flex items-center space-x-2">
+              <% if post.liked_by?(current_user) %>
+                <%= button_to "♥ Unlike", unlike_post_path(post), method: :delete,
+                    class: "text-red-600 hover:text-red-700" %>
+              <% else %>
+                <%= button_to "♡ Like", like_post_path(post), method: :post,
+                    class: "text-gray-600 hover:text-red-600" %>
+              <% end %>
+
+              <span><%= post.likes_count %> likes</span>
+            </div>
+
+            <div>
+              <%= link_to post_path(post), class: "hover:text-gray-900" do %>
+                💬 <%= post.comments_count %> comments
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+        <p class="mb-4">Your feed is empty!</p>
+        <p class="text-sm">Follow some users to see their posts here.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
