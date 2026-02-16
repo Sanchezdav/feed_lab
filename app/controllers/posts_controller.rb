@@ -17,7 +17,7 @@ class PostsController < ApplicationController
     @post = current_user.posts.new(post_params)
 
     if @post.save
-      redirect_to feed_path, notice: "Post created!"
+      redirect_to root_path, notice: "Post created!"
     else
       render :new
     end
@@ -36,22 +36,22 @@ class PostsController < ApplicationController
 
   def destroy
     @post.destroy
-    redirect_to feed_path, notice: "Post deleted!"
+    redirect_to root_path, notice: "Post deleted!"
   end
 
   def like
     Like.create!(user: current_user, post: @post)
 
-    redirect_to request.referrer || feed_path
+    redirect_to request.referrer || root_path
   rescue ActiveRecord::RecordInvalid
-    redirect_to request.referrer || feed_path
+    redirect_to request.referrer || root_path
   end
 
   def unlike
     like = @post.likes.find_by(user: current_user)
     like&.destroy
 
-    redirect_to request.referrer || feed_path
+    redirect_to request.referrer || root_path
   end
 
   private
