@@ -1,74 +1,123 @@
 <div class="max-w-2xl mx-auto">
-  <!-- Profile header -->
-  <div class="bg-white rounded-lg shadow p-6 mb-6">
-    <div class="flex items-start justify-between mb-4">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900"><%= @user.username %></h1>
-        <p class="text-gray-600"><%= @user.email %></p>
+  <%# Profile heading %>
+  <div class="divide-y divide-gray-200 overflow-hidden rounded-lg bg-white shadow-sm dark:divide-white/10 dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10 mb-8">
+    <div class="flex flex-col items-start justify-between gap-x-8 gap-y-4 px-4 py-4 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:bg-gray-700/10">
+      <div class="flex items-center gap-x-4">
+        <span class="inline-flex size-14 items-center justify-center rounded-full <%= avatar_color_for(@user) %> outline -outline-offset-1 outline-black/5 dark:outline-white/10">
+          <span class="text-lg font-medium text-white"><%= @user.username[0, 2].upcase %></span>
+        </span>
+        <div>
+          <div class="flex items-center gap-x-3">
+            <h1 class="text-base/7 font-semibold text-gray-900 dark:text-white"><%= @user.username %></h1>
+            <% if @user == current_user %>
+              <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-500 ring-1 ring-indigo-200 ring-inset dark:bg-indigo-400/10 dark:text-indigo-400 dark:ring-indigo-400/30">You</span>
+            <% end %>
+          </div>
+          <p class="mt-1 text-xs/6 text-gray-500 dark:text-gray-400"><%= @user.email %></p>
+        </div>
       </div>
 
       <% if @user != current_user %>
         <% if current_user.following.include?(@user) %>
-          <%= button_to "Unfollow", unfollow_user_path(@user), method: :delete,
-              class: "bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300" %>
+          <%= button_to unfollow_user_path(@user), method: :delete, form: { class: "order-first sm:order-none" }, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs ring-1 ring-gray-300 ring-inset hover:bg-gray-50 cursor-pointer dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/20" do %>
+            Following
+          <% end %>
         <% else %>
-          <%= button_to "Follow", follow_user_path(@user), method: :post,
-              class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700" %>
+          <%= button_to follow_user_path(@user), method: :post, form: { class: "order-first sm:order-none" }, class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer dark:bg-indigo-500 dark:hover:bg-indigo-400" do %>
+            Follow
+          <% end %>
         <% end %>
       <% end %>
     </div>
 
-    <div class="flex space-x-6 text-sm text-gray-600 border-t pt-4">
-      <div>
-        <span class="font-semibold text-gray-900"><%= @user.posts.count %></span>
-        posts
+    <%# Stats row %>
+    <div class="grid grid-cols-3 border border-gray-200 bg-gray-100 dark:bg-gray-700/10">
+      <div class="border-t border-gray-200/50 px-4 py-6 sm:px-6 lg:px-8 dark:border-white/5">
+        <p class="text-sm/6 font-medium text-gray-500 dark:text-gray-400">Posts</p>
+        <p class="mt-2 flex items-baseline gap-x-2">
+          <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white"><%= @user.posts.count %></span>
+        </p>
       </div>
-      <div>
-        <span class="font-semibold text-gray-900"><%= @followers_count %></span>
-        followers
+      <div class="border-t border-gray-200/50 border-l px-4 py-6 sm:px-6 lg:px-8 dark:border-white/5">
+        <p class="text-sm/6 font-medium text-gray-500 dark:text-gray-400">Followers</p>
+        <p class="mt-2 flex items-baseline gap-x-2">
+          <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white"><%= @followers_count %></span>
+        </p>
       </div>
-      <div>
-        <span class="font-semibold text-gray-900"><%= @following_count %></span>
-        following
+      <div class="border-t border-gray-200/50 border-l px-4 py-6 sm:px-6 lg:px-8 dark:border-white/5">
+        <p class="text-sm/6 font-medium text-gray-500 dark:text-gray-400">Following</p>
+        <p class="mt-2 flex items-baseline gap-x-2">
+          <span class="text-4xl font-semibold tracking-tight text-gray-900 dark:text-white"><%= @following_count %></span>
+        </p>
       </div>
     </div>
   </div>
 
-  <!-- User's posts -->
-  <div class="space-y-4">
-    <h2 class="text-2xl font-bold">Posts by <%= @user.username %></h2>
+  <%# User's posts — activity list %>
+  <div class="border-t border-gray-200 pt-8 dark:border-white/10">
+    <h2 class="text-base/7 font-semibold text-gray-900 dark:text-white">Posts by <%= @user.username %></h2>
 
     <% if @posts.any? %>
-      <% @posts.each do |post| %>
-        <div class="bg-white rounded-lg shadow p-6">
-          <div class="flex items-start justify-between mb-3">
-            <p class="text-sm text-gray-500">
-              <%= time_ago_in_words(post.created_at) %> ago
-            </p>
+      <div class="mt-6 space-y-4">
+        <% @posts.each do |post| %>
+          <div class="border-b-2 border-gray-200 overflow-hidden rounded-lg bg-white shadow-sm dark:divide-white/10 dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <span class="inline-flex size-8 items-center justify-center rounded-full <%= avatar_color_for(post.user) %>">
+                    <span class="text-xs font-medium text-white"><%= post.user.username[0, 2].upcase %></span>
+                  </span>
+                  <div>
+                    <%= link_to post.user.username, user_path(post.user), class: "text-sm font-semibold text-gray-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400" %>
+                    <p class="text-xs text-gray-500 dark:text-gray-400"><%= time_ago_in_words(post.created_at) %> ago</p>
+                  </div>
+                </div>
 
-            <% if post.user == current_user %>
-              <div class="flex space-x-2">
-                <%= link_to "Edit", edit_post_path(post), class: "text-sm text-blue-600 hover:underline" %>
-                <%= button_to "Delete", post_path(post), method: :delete,
-                    data: { confirm: "Are you sure?" },
-                    class: "text-sm text-red-600 hover:underline" %>
+                <% if post.user == current_user %>
+                  <div class="flex items-center gap-x-3">
+                    <%= link_to "Edit", edit_post_path(post), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300" %>
+                    <%= button_to "Delete", post_path(post), method: :delete,
+                        data: { confirm: "Are you sure?" },
+                        class: "text-sm font-medium text-red-600 hover:text-red-500 dark:text-red-400 dark:hover:text-red-300",
+                        form: { class: "inline" } %>
+                  </div>
+                <% end %>
               </div>
-            <% end %>
-          </div>
+            </div>
 
-          <p class="text-gray-800 mb-4 whitespace-pre-wrap"><%= post.body %></p>
+            <div class="px-4 py-5 sm:p-6">
+              <p class="text-sm/6 text-gray-800 whitespace-pre-wrap dark:text-gray-200"><%= post.body %></p>
+            </div>
 
-          <div class="flex items-center space-x-6 text-sm text-gray-600 border-t pt-3">
-            <span>♥ <%= post.likes_count %> likes</span>
-            <%= link_to post_path(post), class: "text-blue-600 hover:underline" do %>
-              💬 <%= post.comments_count %> comments
-            <% end %>
+            <div class="px-4 py-4 sm:px-6">
+              <div class="flex items-center gap-x-6 text-sm justify-end">
+                <div class="flex items-center gap-x-1 text-gray-500 dark:text-gray-400">
+                  <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                  </svg>
+                  <span><%= post.likes_count %></span>
+                </div>
+
+                <%= link_to post_path(post), class: "flex items-center gap-x-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white" do %>
+                  <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z" />
+                  </svg>
+                  <span><%= post.comments_count %></span>
+                <% end %>
+              </div>
+            </div>
           </div>
-        </div>
-      <% end %>
+        <% end %>
+      </div>
     <% else %>
-      <div class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
-        <p>No posts yet.</p>
+      <div class="mt-6 divide-y divide-gray-200 overflow-hidden rounded-lg bg-white shadow-sm dark:divide-white/10 dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10">
+        <div class="px-4 py-12 sm:p-12 text-center">
+          <svg class="mx-auto size-12 text-gray-400 dark:text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" />
+          </svg>
+          <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No posts yet</h3>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400"><%= @user.username %> hasn't posted anything yet.</p>
+        </div>
       </div>
     <% end %>
   </div>
