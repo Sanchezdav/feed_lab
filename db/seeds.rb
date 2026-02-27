@@ -86,7 +86,7 @@ users.each do |user|
     Comment.create!(
       user: user,
       post: post,
-      body: "Great post! #{['👍', '🔥', '💯', '✨', ''].sample}"
+      body: "Great post! #{[ '👍', '🔥', '💯', '✨', '' ].sample}"
     )
     comment_count += 1
     print "."
