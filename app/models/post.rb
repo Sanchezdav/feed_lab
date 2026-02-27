@@ -13,11 +13,6 @@ class Post < ApplicationRecord
     comments.count
   end
 
-  def self.feed_for(user)
-    where(user_id: user.following.pluck(:id))
-      .order(created_at: :desc)
-  end
-
   def liked_by?(user)
     likes.exists?(user: user)
   end
