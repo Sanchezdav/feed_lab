@@ -25,7 +25,12 @@ Rails.application.routes.draw do
     end
   end
 
-  # Defines the root path route ("/")
-  root "feed#index"
+  # Authenticated users go to feed, guests go to landing page
+  authenticated :user do
+    root "feed#index", as: :authenticated_root
+  end
+  root "home#index"
+
+  get "feed", to: "feed#index", as: :feed
   get "explore", to: "posts#index", as: :explore
 end
