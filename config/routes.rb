@@ -33,4 +33,6 @@ Rails.application.routes.draw do
 
   get "feed", to: "feed#index", as: :feed
   get "explore", to: "posts#index", as: :explore
+
+  mount RailsVitals::Engine, at: "/rails_vitals"
 end
